@@ -9,9 +9,9 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script src="config.js?v=eea7b809"></script>
+<script src="config.js?v=74882dd7"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js')});
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(!e.data||!e.data.versi||e.data.versi==='eea7b809')return;if(performance.now()<20000&&!document.querySelector('.login')&&!sedangIsi())location.reload();else toast('Versi baru siap. Tutup lalu buka lagi aplikasi ini.')})</script>
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(!e.data||!e.data.versi||e.data.versi==='74882dd7')return;if(performance.now()<20000&&!document.querySelector('.login')&&!sedangIsi())location.reload();else toast('Versi baru siap. Tutup lalu buka lagi aplikasi ini.')})</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -351,7 +351,9 @@ pre.tsv{background:var(--soft);padding:10px;border-radius:8px;font-size:12px;ove
 .sg button.on[data-k=S],.sg button.on[data-k=SM],.sg button.on[data-k=telat]{background:var(--emastx);color:#fff}
 .sg button.on[data-k=A],.sg button.on[data-k=T],.sg button.on[data-k=ghaib]{background:var(--bad);color:#fff}
 .sg button.on[data-k=hadir],.sg button.on[data-k=tuntas],.sg button.on[data-k=ya]{background:var(--hd);color:#fff}
+.sg button.jr{background:#dbe3da;background:color-mix(in srgb,var(--hd) 17%,#fff);color:var(--hd)}
 .sg.teks button{font-weight:600;padding:0 11px}
+.pr .asal{font-size:12.5px;color:var(--ink3)}
 .box{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--sh)}
 .md-b:has(.box){background:var(--bg)}
 .box>h4{margin:0 0 10px;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -1966,6 +1968,17 @@ function jurnalTersimpan(j) {
 }
 function cariJ(h, id) { return h.jurnal.filter(function (j) { return j.id === id; })[0] || null; }
 function cariPP(h, id) { return h.pengajar.filter(function (p) { return p.id === id; })[0] || null; }
+function dariPiket(h, id) { var p = cariPP(h, id); return p && p.petugas !== 'form' ? p : null; }
+function menurutJurnal(h, id) {
+  var j = cariJ(h, id), p = cariPP(h, id);
+  if (dariPiket(h, id)) return null;
+  if (p) return { status: p.status, badalId: p.badalId, ket: p.ket, jurnal: true };
+  return j && j.status !== 'tidak' ? { status: 'hadir', badalId: '', ket: '', jurnal: true } : null;
+}
+function hitungPiket(h) {
+  var a = h.blok.filter(function (b) { return dariPiket(h, b.id); }).length, m = h.blok.filter(function (b) { return menurutJurnal(h, b.id); }).length;
+  return a + ' dari ' + h.blok.length + ' blok dicatat piket' + (m ? ' · ' + m + ' menurut jurnal' : '');
+}
 function badalSaya(h, b) { var p = cariPP(h, b.id); return !!p && p.status === 'badal' && p.badalId === S.b.me.id; }
 function sudahMulai(b, h) { return b.tanggal < h.hariIni || (b.tanggal === h.hariIni && b.mulai <= h.jam); }
 function blokSaya(h) { return h.blok.filter(function (b) { return b.ustadzId === S.b.me.id || badalSaya(h, b); }); }
@@ -2043,8 +2056,7 @@ function isiBeranda(el) {
     }
     html += pantau;
     if (punya('piket') && h.info.kbm) {
-      var dicatat = h.blok.filter(function (b) { return cariPP(h, b.id); }).length;
-      html += '<div class="card"><div class="card-h"><div><h3>Kehadiran pengajar</h3><p>' + dicatat + ' dari ' + h.blok.length + ' blok hari ini sudah dicatat.</p></div><a class="btn btn-p btn-sm" href="#piket">Catat kehadiran</a></div></div>';
+      html += '<div class="card"><div class="card-h"><div><h3>Kehadiran pengajar</h3><p>' + hitungPiket(h) + '</p></div><a class="btn btn-p btn-sm" href="#piket">Catat kehadiran</a></div></div>';
     }
     if ((punya('uks') || punya('kesantrian') || punya('piket')) && h.santriHari.length) {
       var antre = h.santriHari.filter(function (x) { return x.status === 'M'; }).length;
@@ -2550,9 +2562,9 @@ function gambarPiket(v, h) {
   var edit = (punya('piket') || punya('admin')) && h.tanggal <= h.hariIni && (punya('admin') || h.tanggal >= tambahHari(h.hariIni, -h.batasSusulan));
   var ubah = {}, jam = {};
   h.blok.forEach(function (b) { (jam[b.mulai] = jam[b.mulai] || []).push(b); });
-  var nilaiP = function (b) { var u = ubah[b.id]; if (u) return u; var p = cariPP(h, b.id); return p ? { status: p.status, badalId: p.badalId, ket: p.ket } : { status: '', badalId: '', ket: '' }; };
-  var dicatat = h.blok.filter(function (b) { return cariPP(h, b.id); }).length;
-  var html = head('Presensi Pengajar', tglPanjang(h.tanggal) + (h.info.kbm ? ' · ' + dicatat + ' dari ' + h.blok.length + ' blok dicatat' : '')) + pilihTanggal(h.tanggal, punya('admin') || pemantau());
+  var nilaiP = function (b) { var u = ubah[b.id]; if (u && u.status) return u; var p = u ? null : dariPiket(h, b.id); return p ? { status: p.status, badalId: p.badalId, ket: p.ket } : menurutJurnal(h, b.id) || (u && cariJ(h, b.id) && cariJ(h, b.id).status !== 'tidak' ? { status: 'hadir', badalId: '', ket: '', jurnal: true } : { status: '', badalId: '', ket: '' }); };
+  var catat = function (b, y) { delete y.jurnal; if (!y.status && !dariPiket(h, b.id)) delete ubah[b.id]; else ubah[b.id] = y; };
+  var html = head('Presensi Pengajar', tglPanjang(h.tanggal) + (h.info.kbm ? ' · ' + hitungPiket(h) : '')) + pilihTanggal(h.tanggal, punya('admin') || pemantau());
   if (!h.info.kbm) html += bukaTanpaJadwal(h);
   else if (!h.blok.length) html += '<div class="card"><div class="empty">Belum ada jadwal pada hari ini.</div></div>';
   else html += '<div class="card" id="pL">' + Object.keys(jam).sort().map(function (m) {
@@ -2566,19 +2578,22 @@ function gambarPiket(v, h) {
   var gambarBaris = function (b) {
     var el = $('.pr[data-id="' + b.id + '"]'), x = nilaiP(b), j = cariJ(h, b.id);
     var info = j ? (j.status === 'tidak' ? chip('Lapor tidak hadir: ' + esc(j.alasan), 'bad') + (j.tugas ? '<span class="muted" style="font-size:12px"> Tugas: ' + esc(j.tugas) + '</span>' : '') : chip('Jurnal terisi', 'acc')) : '';
+    var pk = ubah[b.id] ? null : dariPiket(h, b.id);
+    var asal = x.jurnal ? (x.status === 'badal' ? 'Badal' : 'Hadir') + ' menurut jurnal, belum dicek piket' : pk ? 'Dicatat oleh ' + esc(namaU(pk.petugas)) : '';
+    if (asal) info += (info ? ' ' : '') + '<span class="asal">' + asal + '</span>';
     el.innerHTML = '<div><b>' + esc(nmK(b.kelasId)) + ' · ' + esc(nmM(b.mapelId)) + '</b><div class="muted" style="font-size:12.5px">' + esc(namaU(b.ustadzId)) + ' · ' + b.mulai + '–' + b.selesai + '</div>' + (info ? '<div style="margin-top:3px">' + info + '</div>' : '') + '</div>' +
-      '<div class="sg teks">' + STATUS_P.map(function (s) { return '<button type="button" data-k="' + s[0] + '" class="' + (x.status === s[0] ? 'on' : '') + '"' + (edit ? '' : ' disabled') + '>' + s[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="sg teks">' + STATUS_P.map(function (s) { return '<button type="button" data-k="' + s[0] + '" class="' + (x.status === s[0] ? x.jurnal ? 'jr' : 'on' : '') + '"' + (edit ? '' : ' disabled') + '>' + s[1] + '</button>'; }).join('') + '</div>' +
       '<div class="ex">' + (x.status === 'badal' ? '<select class="in sm" data-x="badalId"' + (edit ? '' : ' disabled') + '>' + opsi(us.filter(function (u) { return u.id !== b.ustadzId; }), x.badalId, function (u) { return u.nama; }, '— Pilih ustadz badal —') + '</select>' : '') +
       (x.status === 'telat' || x.status === 'ghaib' || x.status === 'badal' ? '<input class="in sm" data-x="ket" placeholder="' + (x.status === 'telat' ? 'mis. 10 menit' : 'Keterangan') + '" value="' + esc(x.ket || '') + '"' + (edit ? '' : ' disabled') + '>' : '') + '</div>';
     $$('.sg button', el).forEach(function (bt) {
-      bt.onclick = function () { var y = Object.assign({}, nilaiP(b)); y.status = y.status === bt.dataset.k ? '' : bt.dataset.k; if (y.status !== 'badal') y.badalId = ''; ubah[b.id] = y; gambarBaris(b); hitung(); };
+      bt.onclick = function () { var y = Object.assign({}, nilaiP(b)); y.status = y.status === bt.dataset.k && !y.jurnal ? '' : bt.dataset.k; if (y.status !== 'badal') y.badalId = ''; catat(b, y); gambarBaris(b); hitung(); };
     });
-    $$('[data-x]', el).forEach(function (i) { i.onchange = i.oninput = function () { var y = Object.assign({}, nilaiP(b)); y[i.dataset.x] = i.value; ubah[b.id] = y; hitung(); }; });
+    $$('[data-x]', el).forEach(function (i) { i.onchange = i.oninput = function () { var y = Object.assign({}, nilaiP(b)); y[i.dataset.x] = i.value; catat(b, y); hitung(); }; });
   };
   var hitung = function () { var n = Object.keys(ubah).length; $('#stk').classList.toggle('hide', !n); $('#nUbah').textContent = n + ' blok diubah'; };
   h.blok.forEach(gambarBaris);
   $$('[data-semua]').forEach(function (bt) {
-    bt.onclick = function () { jam[bt.dataset.semua].forEach(function (b) { if (!nilaiP(b).status) { ubah[b.id] = { status: 'hadir', badalId: '', ket: '' }; gambarBaris(b); } }); hitung(); };
+    bt.onclick = function () { jam[bt.dataset.semua].forEach(function (b) { var y = nilaiP(b); if (!y.status || y.jurnal && y.status === 'hadir') { ubah[b.id] = { status: 'hadir', badalId: '', ket: '' }; gambarBaris(b); } }); hitung(); };
   });
   $('#bBatal').onclick = function () { gambarPiket(v, h); };
   $('#bSimpan').onclick = function () {
