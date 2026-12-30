@@ -1,5 +1,5 @@
 // Tampilan dibuka dari salinan di HP supaya seketika, lalu diperbarui di belakang layar. Data tidak disimpan di sini.
-const V='9c3a0f4d',C='jurnal-'+V;
+const V='47eceb86',C='jurnal-'+V;
 const FILES=['./','index.html','config.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('jurnal-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()).then(()=>self.clients.matchAll()).then(l=>l.forEach(c=>c.postMessage({versi:V}))))});

@@ -9,9 +9,9 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script src="config.js?v=9c3a0f4d"></script>
+<script src="config.js?v=47eceb86"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js')});
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(!e.data||!e.data.versi||e.data.versi==='9c3a0f4d')return;if(performance.now()<20000&&!document.querySelector('.login')&&!sedangIsi())location.reload();else toast('Versi baru siap. Tutup lalu buka lagi aplikasi ini.')})</script>
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(!e.data||!e.data.versi||e.data.versi==='47eceb86')return;if(performance.now()<20000&&!document.querySelector('.login')&&!sedangIsi())location.reload();else toast('Versi baru siap. Tutup lalu buka lagi aplikasi ini.')})</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -457,6 +457,7 @@ var IC = {
   heart: '<path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z"/><path d="M7 12h2.5l1.5-2.5 2 4 1.5-1.5H17"/>',
   cnext: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 15h7M12.5 12l3 3-3 3"/>',
   print: '<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/>',
   more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'
 };
 function ic(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + IC[n] + '</svg>'; }
@@ -746,6 +747,11 @@ function namaProsem(depan) {
   var nx = semesterBerikut(a);
   return 'Prosem ' + nx.smt + (nx.ta && nx.ta !== a.tahunAjaran ? ' ' + nx.ta : '');
 }
+function arsipNilai() { return String((S.b.pengaturan || {}).arsipNilai || '').split(',').filter(String); }
+function bisaNilai() {
+  var k = S.b.me.konteks || {}, n = function (x) { return (k[x] || []).length; };
+  return admin() || (arsipNilai().length > 0 && (pemantau() || punya('kesantrian') || punya('kabidTahfizh') || n('wali') + n('pengampuan') + n('halaqah') + n('asrama') > 0));
+}
 function menu() {
   var m = [{ sec: 'Umum' }, { id: 'beranda', t: 'Beranda', i: 'home' }];
   var k = S.b.me.konteks || {}, pm = pemantau();
@@ -755,6 +761,7 @@ function menu() {
     if (punya('piket') || pm) dn.push({ id: 'piket', t: 'Presensi Pengajar', i: 'ucheck' });
     if ((k.wali || []).length || pm || punya('kesantrian')) dn.push({ id: 'rekap', t: 'Rekap Presensi', i: 'chart' });
     if (dn.length) m = m.concat([{ sec: 'Diniyah' }], dn);
+    if (bisaNilai()) m.push({ sec: 'Penilaian' }, { id: 'nilai', t: 'Arsip Nilai', i: 'star' });
     if (punya('uks') || punya('kesantrian') || punya('mudir')) m.push({ sec: 'Kesantrian' }, { id: 'uks', t: 'UKS', i: 'heart' });
   }
   if (admin()) {
@@ -1702,7 +1709,7 @@ HAL.pengaturan = function (v) {
 HAL.impor = function (v) {
   v.innerHTML = head('Impor dari Rapor', 'Ambil data dasar dari Google Sheet aplikasi Rapor Santri.') +
     '<div class="card"><div class="card-b" style="padding-top:16px"><p class="note">Yang diambil: akun ustadz (beserta sandinya), peran, kelas, mapel, halaqah, asrama, santri, serta struktur semester rapor (wali kelas, musyrif, penempatan santri, pengampuan).<br>' +
-    'Impor boleh diulang, misalnya setelah rapor dibagikan. Data dengan id yang sama diperbarui, sandi yang sudah diganti di aplikasi ini tidak tertimpa, dan struktur semester rapor diganti dengan versi terbaru.</p>' +
+    'Impor boleh diulang, misalnya setelah rapor dibagikan. Data dengan id yang sama diperbarui, sandi yang sudah diganti di aplikasi ini tidak tertimpa, dan struktur semester rapor diganti dengan versi terbaru. Impor ditolak bila semester itu di sini sudah punya pengampuan sendiri. Nilai tidak ikut di sini; ambil lewat menu <b>Arsip Nilai</b>.</p>' +
     fld('Tautan Google Sheet aplikasi Rapor', '<input class="in" id="url" placeholder="docs.google.com/spreadsheets/d/…">', 'Akun Google yang memasang skrip ini harus punya akses ke Sheet tersebut.') +
     '<button class="btn btn-p" id="bImpor">' + ic('down') + 'Impor sekarang</button><div id="hasil" style="margin-top:16px"></div></div></div>';
   $('#bImpor').onclick = function () {
@@ -1720,6 +1727,129 @@ HAL.impor = function (v) {
     }, function (e) { toast(e.message, 1); });
   };
 };
+var SURAT = ["Al-Fātiḥah", "Al-Baqarah", "Āli ‘Imrān", "An-Nisā'", "Al-Mā'idah", "Al-An‘ām", "Al-A‘rāf", "Al-Anfāl", "At-Taubah", "Yūnus", "Hūd", "Yūsuf", "Ar-Ra‘d", "Ibrāhīm", "Al-Ḥijr", "An-Naḥl", "Al-Isrā'", "Al-Kahf", "Maryam", "Ṭāhā", "Al-Anbiyā'", "Al-Ḥajj", "Al-Mu'minūn", "An-Nūr", "Al-Furqān", "Asy-Syu‘arā'", "An-Naml", "Al-Qaṣaṣ", "Al-‘Ankabūt", "Ar-Rūm", "Luqmān", "As-Sajdah", "Al-Aḥzāb", "Saba'", "Fāṭir", "Yāsīn", "Aṣ-Ṣāffāt", "Ṣād", "Az-Zumar", "Gāfir", "Fuṣṣilat", "Asy-Syūrā", "Az-Zukhruf", "Ad-Dukhān", "Al-Jāṡiyah", "Al-Aḥqāf", "Muḥammad", "Al-Fatḥ", "Al-Ḥujurāt", "Qāf", "Aż-Żāriyāt", "Aṭ-Ṭūr", "An-Najm", "Al-Qamar", "Ar-Raḥmān", "Al-Wāqi‘ah", "Al-Ḥadīd", "Al-Mujādalah", "Al-Ḥasyr", "Al-Mumtaḥanah", "Aṣ-Ṣaff", "Al-Jumu‘ah", "Al-Munāfiqūn", "At-Tagābun", "Aṭ-Ṭalāq", "At-Taḥrīm", "Al-Mulk", "Al-Qalam", "Al-Ḥāqqah", "Al-Ma‘ārij", "Nūḥ", "Al-Jinn", "Al-Muzzammil", "Al-Muddaṡṡir", "Al-Qiyāmah", "Al-Insān", "Al-Mursalāt", "An-Naba'", "An-Nāzi‘āt", "‘Abasa", "At-Takwīr", "Al-Infiṭār", "Al-Muṭaffifīn", "Al-Insyiqāq", "Al-Burūj", "Aṭ-Ṭāriq", "Al-A‘lā", "Al-Gāsyiyah", "Al-Fajr", "Al-Balad", "Asy-Syams", "Al-Lail", "Aḍ-Ḍuḥā", "Asy-Syarḥ", "At-Tīn", "Al-‘Alaq", "Al-Qadr", "Al-Bayyinah", "Az-Zalzalah", "Al-‘Ādiyāt", "Al-Qāri‘ah", "At-Takāṡur", "Al-‘Aṣr", "Al-Humazah", "Al-Fīl", "Quraisy", "Al-Mā‘ūn", "Al-Kauṡar", "Al-Kāfirūn", "An-Naṣr", "Al-Lahab", "Al-Ikhlāṣ", "Al-Falaq", "An-Nās"];
+var ASPEK = ['Praktik Bahasa Arab', 'Dzikir harian', 'Ceramah', 'Praktik ibadah', 'Kerapian', 'Bangun tidur', 'Ke masjid', 'Adab kepada guru', 'Adab kepada teman'];
+var HURUF_N = { A: 4, B: 3, C: 2, D: 1 };
+function hurufRata(v) { return v >= 3.5 ? 'A' : v >= 2.5 ? 'B' : v >= 1.5 ? 'C' : 'D'; }
+function rata2(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : null; }
+function angkaN(v) { v = String(v == null ? '' : v).trim().replace(',', '.'); if (v === '') return null; var n = Number(v); return isNaN(n) ? null : n; }
+function bulatN(x) { return Math.round(x + 1e-9); }
+function koma1(x) { return x == null ? '—' : (Math.round(x * 10) / 10).toString().replace('.', ','); }
+function hitungNilai(r, a) {
+  var t = rata2(String(r.tugas || '').split(';').map(angkaN).filter(function (x) { return x !== null; })), bg = [];
+  [[t, a.bobotTugas], [angkaN(r.pts), a.bobotPTS], [angkaN(r.pas), a.bobotPAS]].forEach(function (x) { if (x[0] !== null) bg.push([x[0], +x[1] || 0]); });
+  var w = bg.reduce(function (x, y) { return x + y[1]; }, 0) || 1;
+  var na = bg.length ? bulatN(bg.reduce(function (x, y) { return x + y[0] * y[1]; }, 0) / w) : null, kat = +a.batasKatrol || 0;
+  return { tugas: t, pts: angkaN(r.pts), pas: angkaN(r.pas), asli: na, akhir: na === null ? null : Math.max(na, kat), adab: r.adab };
+}
+function uraiJuz(t) {
+  return String(t || '').split(';').filter(String).map(function (x) {
+    var p = x.split(':'), h = angkaN(p[1]), l = angkaN(p[2]);
+    return { juz: +p[0], n: h !== null && l !== null ? (h + l) / 2 : null, hlm: +(p[3] || 20) };
+  }).sort(function (a, b) { return a.juz - b.juz; });
+}
+function rataJuz(t) { return rata2(uraiJuz(t).map(function (x) { return x.n; }).filter(function (x) { return x !== null; })); }
+function namaGrup(id) { var d = D(); return (d.K[id] || d.H[id] || d.A[id] || {}).nama || id; }
+function kartuAmbilNilai() {
+  var p = S.b.periode.filter(function (x) { return !x.aktif && arsipNilai().indexOf(x.id) < 0; })[0];
+  return admin() && p ? '<div class="card"><div class="card-h"><div><h3>Nilai ' + esc(namaP(p)) + ' belum diambil</h3><p>Salin nilai diniyah, tahfizh, asrama dan absen dari aplikasi Rapor. Data di aplikasi Rapor tidak berubah.</p></div><button class="btn btn-p btn-sm" id="bAmbilN" data-p="' + p.id + '">Ambil nilai</button></div></div>' : '';
+}
+function ikatAmbilNilai() {
+  var b = $('#bAmbilN'); if (!b) return;
+  b.onclick = function () { sibuk(b, api('ambilNilaiRapor', { periodeId: b.dataset.p, periksa: true })).then(function (r) { modalNilai(r, ''); }, function (e) { toast(e.message, 1); if (/tautan/.test(e.message)) modalTautanNilai(b.dataset.p); }); };
+}
+function modalTautanNilai(pid) {
+  modal({ judul: 'Sumber nilai', ok: 'Periksa', isi: fld('Tautan Google Sheet aplikasi Rapor', '<input class="in" name="url" placeholder="docs.google.com/spreadsheets/d/…">'),
+    onOk: function (ov) { var u = nilai(ov).url; return api('ambilNilaiRapor', { periodeId: pid, periksa: true, url: u }).then(function (r) { setTimeout(function () { modalNilai(r, u); }, 50); }); } });
+}
+function modalNilai(r, url) {
+  var p = D().P[r.periodeId], t = new Date(r.terakhir);
+  modal({ judul: 'Ambil nilai ' + namaP(p), ok: r.sudahAda ? 'Ganti arsip' : 'Simpan sebagai arsip',
+    kiri: '<button class="btn btn-g kiri" id="bLainN">Sumber lain</button>',
+    isi: '<p style="margin-top:0">Data yang ditemukan:</p><ul style="padding-left:18px;margin:0 0 12px;line-height:1.7"><li>' + r.diniyah + ' nilai diniyah</li><li>Tahfizh ' + r.tahfizh + ' santri</li><li>Asrama ' + r.asrama + ' santri</li><li>Absen dan catatan wali kelas ' + r.wali + ' santri</li></ul>' +
+      (isNaN(t) ? '' : '<p>Nilai terakhir diubah ' + fmtTgl(isoD(t)) + '.</p>') +
+      (r.lewat ? '<p class="warn">' + r.lewat + ' baris tidak cocok dengan santri atau mapel semester ini dan akan dilewati.</p>' : '') +
+      (r.sudahAda ? '<p class="warn">Arsip yang sekarang akan diganti seluruhnya.</p>' : '') +
+      '<p class="muted" style="margin-bottom:0">Pastikan isinya memang nilai semester ' + esc(p.semester) + '. Arsip hanya bisa dilihat, tidak bisa diubah.</p>',
+    siap: function (ov, tutup) { $('#bLainN', ov).onclick = function () { tutup(); modalTautanNilai(r.periodeId); }; },
+    onOk: function () { return api('ambilNilaiRapor', { periodeId: r.periodeId, url: url, timpa: r.sudahAda }).then(function () { return muatUlang(); }).then(function () { S.nl = null; toast('Arsip nilai tersimpan.'); mulai(); }); } });
+}
+HAL.nilai = function (v) {
+  if (!arsipNilai().length) {
+    v.innerHTML = head('Arsip Nilai', 'Nilai semester yang sudah selesai.') + (kartuAmbilNilai() || '<div class="card"><div class="empty">Belum ada arsip nilai.</div></div>');
+    return ikatAmbilNilai();
+  }
+  var q = S.nl = S.nl || { periodeId: '', jenis: '', grup: '' };
+  var kirim = { periodeId: q.periodeId, jenis: q.jenis, grup: q.grup };
+  return tampilkan(v, 'nilai|' + q.periodeId + '|' + q.jenis + '|' + q.grup, function () { return api('nilai', kirim); }, function (r) { gambarNilai(v, r); });
+};
+function gambarNilai(v, r) {
+  var d = D(), a = r.aturan, urut = r.santri.slice().sort(function (x, y) { return nmS(x).localeCompare(nmS(y)); }), jd = { diniyah: 'Diniyah', tahfizh: 'Tahfizh', asrama: 'Asrama' };
+  var ar = arsipNilai(), js = Object.keys(jd).filter(function (j) { return r.pilihan[j].length; }), pil = r.pilihan[r.jenis];
+  var opt = function (l, t) { return l.length ? '<optgroup label="' + t + '">' + l.map(function (x) { return '<option value="' + x + '"' + (x === r.grup ? ' selected' : '') + '>' + esc(namaGrup(x)) + '</option>'; }).join('') + '</optgroup>' : ''; };
+  var kl = pil.filter(function (x) { return d.K[x]; }).sort(function (x, y) { return d.K[x].tingkat - d.K[y].tingkat; }), gl = pil.filter(function (x) { return !d.K[x]; });
+  var kol, baris, ket = '';
+  if (r.jenis === 'diniyah') {
+    var mp = r.mapel.slice().sort(function (x, y) { return (+(d.Mp[x.mapelId] || {}).urutan || 99) - (+(d.Mp[y.mapelId] || {}).urutan || 99); }), ada = {};
+    r.rows.forEach(function (x) { ada[x.p + '|' + x.s] = hitungNilai(x, a); });
+    var satu = mp.filter(function (x) { return x.id === S.nlM; })[0] || (r.penuh ? null : mp[0]);
+    if (satu) {
+      ket = 'Pengampu ' + namaU(satu.ustadzId) + '. ';
+      kol = ['Santri', 'Akhir', 'Tugas', 'PTS', 'PAS', 'Adab'];
+      baris = urut.map(function (s) { var x = ada[satu.id + '|' + s]; return x ? [nmS(s), x.akhir, koma1(x.tugas), koma1(x.pts), koma1(x.pas), x.adab || '—'] : [nmS(s), '—', '—', '—', '—', '—']; });
+    } else {
+      var jz = idx(r.juz || []), wl = idx(r.wali || []);
+      kol = ['Santri', 'Rata-rata'].concat(mp.map(function (x) { return nmM(x.mapelId); }), ['Hafalan', 'Sakit', 'Izin', 'Alpa', 'Catatan wali kelas']);
+      baris = urut.map(function (s) {
+        var n = mp.map(function (x) { var y = ada[x.id + '|' + s]; return y ? y.akhir : null; }), hf = jz[s] ? rataJuz(jz[s].juz) : null, w = wl[s] || {};
+        hf = hf === null ? null : bulatN(hf);
+        var rt = rata2(n.concat([hf]).filter(function (x) { return x !== null; }));
+        return [nmS(s), rt === null ? '—' : rt.toFixed(2).replace('.', ',')].concat(n.concat([hf]).map(function (x) { return x === null ? '—' : x; }), [w.sakit || 0, w.izin || 0, w.alpa || 0, w.catatan || '—']);
+      });
+    }
+    ket += 'Nilai akhir: tugas ' + a.bobotTugas + '%, PTS ' + a.bobotPTS + '%, PAS ' + a.bobotPAS + '%. Angkanya sama dengan yang tampil di rapor.';
+  } else if (r.jenis === 'tahfizh') {
+    var th = idx(r.rows);
+    kol = ['Santri', 'Rata-rata', 'Juz', 'Nilai per juz', 'Posisi akhir', 'Adab', 'Sakit', 'Izin', 'Alpa', 'Catatan'];
+    baris = urut.map(function (s) {
+      var x = th[s]; if (!x) return [nmS(s), '—', '—', '—', '—', '—', '—', '—', '—', '—'];
+      var j = uraiJuz(x.juz), ps = String(x.akhir || '').split(':');
+      return [nmS(s), koma1(rataJuz(x.juz)), koma1(j.reduce(function (n, y) { return n + y.hlm / 20; }, 0)), j.map(function (y) { return 'Juz ' + y.juz + ': ' + koma1(y.n); }).join(' · ') || '—',
+        SURAT[+ps[0] - 1] ? SURAT[+ps[0] - 1] + (ps[1] ? ' ayat ' + ps[1] : '') : '—', x.adab || '—', x.sakit || 0, x.izin || 0, x.alpa || 0, x.catatan || '—'];
+    });
+    ket = 'Nilai tiap juz adalah rata-rata hafalan dan tilawah. Absen dalam satuan ' + (a.satuanAbsenTahfizh || 'sesi') + '.';
+  } else {
+    var as = idx(r.rows);
+    kol = ['Santri', 'Rata-rata'].concat(ASPEK, ['Catatan']);
+    baris = urut.map(function (s) {
+      var x = as[s] || {}, n = ASPEK.map(function (y, i) { return x['a' + (i + 1)] || '—'; }), h = n.filter(function (y) { return HURUF_N[y]; }).map(function (y) { return HURUF_N[y]; });
+      return [nmS(s), h.length ? hurufRata(rata2(h)) : '—'].concat(n, [x.catatan || '—']);
+    });
+    ket = 'A Istimewa · B Baik Sekali · C Baik · D Cukup.';
+  }
+  var kkm = r.jenis === 'asrama' ? 0 : +a.kkm || 0, nKol = kol.length;
+  var kelasSel = function (i, x) { var t = /Catatan|Nilai per juz|Posisi/.test(kol[i]); return (t ? '' : 'r') + (kkm && !t && typeof x === 'number' && x < kkm && !/Sakit|Izin|Alpa/.test(kol[i]) ? ' warn' : ''); };
+  v.innerHTML = head('Arsip Nilai', namaP(d.P[r.periodeId]) + ' · hanya untuk dilihat', ar.length > 1 ? '<select class="in sm" id="nlP" aria-label="Semester" style="width:auto">' + ar.map(function (x) { return '<option value="' + x + '"' + (x === r.periodeId ? ' selected' : '') + '>' + esc(namaP(d.P[x])) + '</option>'; }).join('') + '</select>' : '') + kartuAmbilNilai() +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">' + (js.length > 1 ? '<div class="seg" id="nlJ">' + js.map(function (j) { return '<button data-j="' + j + '" class="' + (j === r.jenis ? 'on' : '') + '">' + jd[j] + '</button>'; }).join('') + '</div>' : '') +
+    '<select class="in sm" id="nlG" aria-label="Kelompok" style="width:auto;max-width:100%">' + opt(kl, 'Kelas') + opt(gl, r.jenis === 'asrama' ? 'Asrama' : 'Halaqah') + '</select>' +
+    (r.jenis === 'diniyah' ? '<select class="in sm" id="nlM" aria-label="Mapel" style="width:auto;max-width:100%">' + (r.penuh ? '<option value="">Semua mapel</option>' : '') + mp.map(function (x) { return '<option value="' + x.id + '"' + (satu && satu.id === x.id ? ' selected' : '') + '>' + esc(nmM(x.mapelId)) + '</option>'; }).join('') + '</select>' : '') + '</div>' +
+    '<div class="card"><div class="card-h"><div><h3>' + esc(namaGrup(r.grup)) + (satu ? ' · ' + esc(nmM(satu.mapelId)) : '') + '</h3><p>' + urut.length + ' santri. ' + esc(ket) + '</p></div><button class="btn btn-s btn-sm" id="bSalinN">' + ic('copy') + 'Salin ke Excel</button></div>' +
+    '<div class="tw"><table class="t" data-hp="ringkas" data-u="0,1"><thead><tr>' + kol.map(function (k, i) { return '<th' + (i && !/Catatan|Nilai per juz|Posisi/.test(k) ? ' class="r"' : '') + '>' + esc(k) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    baris.map(function (b) { return '<tr>' + b.map(function (x, i) { return i ? '<td class="' + kelasSel(i, x) + '"' + (kol[i] === 'Nilai per juz' || /Catatan/.test(kol[i]) ? ' style="min-width:220px"' : '') + '>' + (i === 1 ? '<b>' + esc(x) + '</b>' : esc(x)) + '</td>' : '<td><b>' + esc(x) + '</b></td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></div>' +
+    (admin() ? '<p style="text-align:right"><button class="btn btn-g btn-sm" id="bUlangN">Ambil ulang dari Rapor</button></p>' : '');
+  ikatAmbilNilai();
+  var ganti = function (o) { S.nl = Object.assign({ periodeId: r.periodeId, jenis: r.jenis, grup: r.grup }, o); render(); };
+  var e = $('#nlP'); if (e) e.onchange = function () { S.nlM = ''; ganti({ periodeId: this.value }); };
+  $$('#nlJ button').forEach(function (b) { b.onclick = function () { S.nlM = ''; ganti({ jenis: b.dataset.j, grup: r.pilihan[b.dataset.j].indexOf(r.grup) >= 0 ? r.grup : r.pilihan[b.dataset.j][0] }); }; });
+  $('#nlG').onchange = function () { S.nlM = ''; ganti({ grup: this.value }); };
+  e = $('#nlM'); if (e) e.onchange = function () { S.nlM = this.value; gambarNilai(v, r); };
+  e = $('#bUlangN'); if (e) e.onclick = function () { sibuk(e, api('ambilNilaiRapor', { periodeId: r.periodeId, periksa: true })).then(function (x) { modalNilai(x, ''); }, function (x) { toast(x.message, 1); }); };
+  $('#bSalinN').onclick = function () {
+    var tsv = [kol].concat(baris).map(function (b) { return b.map(function (x) { return String(x).replace(/\s+/g, ' '); }).join('\t'); }).join('\n');
+    var manual = function () { modal({ judul: 'Salin nilai', isi: '<textarea class="in" rows="10">' + esc(tsv) + '</textarea>' }); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tsv).then(function () { toast('Nilai disalin. Tempel di Excel atau Google Sheet.'); }, manual); else manual();
+  };
+}
 function mulaiUlangNav() { var s = $('.brand span'); if (s) s.textContent = S.b.periodeAktifId ? namaP(D().P[S.b.periodeAktifId]) : 'Belum ada semester aktif'; }
 
 HAL.log = function (v) {
