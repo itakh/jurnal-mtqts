@@ -9,9 +9,9 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script src="config.js?v=74882dd7"></script>
+<script src="config.js?v=b34201df"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js')});
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(!e.data||!e.data.versi||e.data.versi==='74882dd7')return;if(performance.now()<20000&&!document.querySelector('.login')&&!sedangIsi())location.reload();else toast('Versi baru siap. Tutup lalu buka lagi aplikasi ini.')})</script>
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(!e.data||!e.data.versi||e.data.versi==='b34201df')return;if(performance.now()<20000&&!document.querySelector('.login')&&!sedangIsi())location.reload();else toast('Versi baru siap. Tutup lalu buka lagi aplikasi ini.')})</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -2581,6 +2581,7 @@ function gambarPiket(v, h) {
     var pk = ubah[b.id] ? null : dariPiket(h, b.id);
     var asal = x.jurnal ? (x.status === 'badal' ? 'Badal' : 'Hadir') + ' menurut jurnal, belum dicek piket' : pk ? 'Dicatat oleh ' + esc(namaU(pk.petugas)) : '';
     if (asal) info += (info ? ' ' : '') + '<span class="asal">' + asal + '</span>';
+    if (pk && j && j.status !== 'tidak' && (pk.status === 'ghaib' || pk.status === 'badal' && j.pengisi === b.ustadzId)) info += ' ' + chip('Pengajar mengisi hadir, cek lagi', 'warn');
     el.innerHTML = '<div><b>' + esc(nmK(b.kelasId)) + ' · ' + esc(nmM(b.mapelId)) + '</b><div class="muted" style="font-size:12.5px">' + esc(namaU(b.ustadzId)) + ' · ' + b.mulai + '–' + b.selesai + '</div>' + (info ? '<div style="margin-top:3px">' + info + '</div>' : '') + '</div>' +
       '<div class="sg teks">' + STATUS_P.map(function (s) { return '<button type="button" data-k="' + s[0] + '" class="' + (x.status === s[0] ? x.jurnal ? 'jr' : 'on' : '') + '"' + (edit ? '' : ' disabled') + '>' + s[1] + '</button>'; }).join('') + '</div>' +
       '<div class="ex">' + (x.status === 'badal' ? '<select class="in sm" data-x="badalId"' + (edit ? '' : ' disabled') + '>' + opsi(us.filter(function (u) { return u.id !== b.ustadzId; }), x.badalId, function (u) { return u.nama; }, '— Pilih ustadz badal —') + '</select>' : '') +
@@ -2593,7 +2594,7 @@ function gambarPiket(v, h) {
   var hitung = function () { var n = Object.keys(ubah).length; $('#stk').classList.toggle('hide', !n); $('#nUbah').textContent = n + ' blok diubah'; };
   h.blok.forEach(gambarBaris);
   $$('[data-semua]').forEach(function (bt) {
-    bt.onclick = function () { jam[bt.dataset.semua].forEach(function (b) { var y = nilaiP(b); if (!y.status || y.jurnal && y.status === 'hadir') { ubah[b.id] = { status: 'hadir', badalId: '', ket: '' }; gambarBaris(b); } }); hitung(); };
+    bt.onclick = function () { var lewat = 0; jam[bt.dataset.semua].forEach(function (b) { var y = nilaiP(b), j = cariJ(h, b.id); if (!y.status && j && j.status === 'tidak') { lewat++; return; } if (!y.status || y.jurnal && y.status === 'hadir') { ubah[b.id] = { status: 'hadir', badalId: '', ket: '' }; gambarBaris(b); } }); hitung(); if (lewat) toast(lewat + ' pengajar dilewati karena melapor tidak hadir.'); };
   });
   $('#bBatal').onclick = function () { gambarPiket(v, h); };
   $('#bSimpan').onclick = function () {
