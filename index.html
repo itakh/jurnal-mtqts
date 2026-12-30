@@ -9,9 +9,9 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script src="config.js?v=f4ee566e"></script>
+<script src="config.js?v=5bb2cebb"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js')});
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(!e.data||!e.data.versi||e.data.versi==='f4ee566e')return;if(performance.now()<20000&&!document.querySelector('.login')&&!sedangIsi())location.reload();else toast('Versi baru siap. Tutup lalu buka lagi aplikasi ini.')})</script>
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(!e.data||!e.data.versi||e.data.versi==='5bb2cebb')return;if(performance.now()<20000&&!document.querySelector('.login')&&!sedangIsi())location.reload();else toast('Versi baru siap. Tutup lalu buka lagi aplikasi ini.')})</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -125,7 +125,7 @@ select.in.sm{padding-right:26px}
   .card-h{padding:14px 15px}
   .card-b{padding:2px 15px 15px}
   .sg button{min-width:40px;height:40px}
-  .pr .sg.teks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+  .pr .sg.teks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
   .pr .sg.teks button{padding:0 4px}
 }
 @media(min-width:961px){.bnav{display:none}}
@@ -2154,7 +2154,7 @@ var BL = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 
 var HR3 = ['', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Ahad'];
 var KODE_LABEL = { H: 'Hadir', S: 'Sakit', I: 'Izin', A: 'Alpa', T: 'Tanpa keterangan', SM: 'Sakit (menunggu UKS)', M: 'Menunggu konfirmasi' };
 var REKOM = { istirahat: 'Istirahat, tidak ikut KBM', ikut: 'Boleh ikut KBM', rujuk: 'Dirujuk / dipulangkan' };
-var STATUS_P = [['hadir', 'Hadir'], ['telat', 'Telat'], ['badal', 'Badal'], ['ghaib', 'Ghaib']];
+var STATUS_P = [['hadir', 'Hadir'], ['telat', 'Telat'], ['ghaib', 'Ghaib']];
 
 function pemantau() { return PEMANTAU.some(punya); }
 function hakPenuh() { return punya('admin') || punya('kabidDiniyah'); }
@@ -2217,20 +2217,20 @@ function jurnalTersimpan(j) {
 }
 function cariJ(h, id) { return h.jurnal.filter(function (j) { return j.id === id; })[0] || null; }
 function cariPP(h, id) { return h.pengajar.filter(function (p) { return p.id === id; })[0] || null; }
+function statusP(p) { return p.status === 'badal' ? 'ghaib' : p.status; }
 function dariPiket(h, id) { var p = cariPP(h, id); return p && p.petugas !== 'form' ? p : null; }
 function menurutJurnal(h, id) {
   var j = cariJ(h, id), p = cariPP(h, id);
   if (dariPiket(h, id)) return null;
-  if (p) return { status: p.status, badalId: p.badalId, ket: p.ket, jurnal: true };
-  return j && j.status !== 'tidak' ? { status: 'hadir', badalId: '', ket: '', jurnal: true } : null;
+  if (p) return { status: statusP(p), ket: p.ket, jurnal: true };
+  return j && j.status !== 'tidak' ? { status: 'hadir', ket: '', jurnal: true } : null;
 }
 function hitungPiket(h) {
   var a = h.blok.filter(function (b) { return dariPiket(h, b.id); }).length, m = h.blok.filter(function (b) { return menurutJurnal(h, b.id); }).length;
   return a + ' dari ' + h.blok.length + ' blok dicatat piket' + (m ? ' · ' + m + ' menurut jurnal' : '');
 }
-function badalSaya(h, b) { var p = cariPP(h, b.id); return !!p && p.status === 'badal' && p.badalId === S.b.me.id; }
 function sudahMulai(b, h) { return b.tanggal < h.hariIni || (b.tanggal === h.hariIni && b.mulai <= h.jam); }
-function blokSaya(h) { return h.blok.filter(function (b) { return b.ustadzId === S.b.me.id || badalSaya(h, b); }); }
+function blokSaya(h) { return h.blok.filter(function (b) { return b.ustadzId === S.b.me.id; }); }
 function chip(t, k) { return '<span class="chip' + (k ? ' ' + k : '') + '">' + t + '</span>'; }
 
 function statusBlok(b, h) {
@@ -2238,7 +2238,6 @@ function statusBlok(b, h) {
   if (j && j.status === 'tidak') x = chip('Tidak hadir · ' + esc(j.alasan), 'bad');
   else if (j) { var n = Object.keys(j.absen || {}).length; x = chip('Terisi', 'acc') + (n ? chip(n + ' tidak hadir') : ''); }
   else x = sudahMulai(b, h) ? chip('Belum diisi', 'warn') : chip('Belum mulai');
-  if (pp && pp.status === 'badal') x += chip('Badal: ' + esc(namaU(pp.badalId)));
   return x;
 }
 function barisBlok(b, h, opsi) {
@@ -2368,8 +2367,8 @@ function gambarJurnal(v, h) {
 }
 
 function bolehIsi(b, h) {
-  var milik = b.ustadzId === S.b.me.id || badalSaya(h, b);
-  if (!milik && !hakPenuh()) return { ok: false, alasan: 'Jurnal ini diisi oleh pengampu, badal, atau Kabid Diniyah.' };
+  var milik = b.ustadzId === S.b.me.id;
+  if (!milik && !hakPenuh()) return { ok: false, alasan: 'Jurnal ini diisi oleh pengampu atau Kabid Diniyah.' };
   if (b.tanggal > h.hariIni) return { ok: false, alasan: 'Jurnal tanggal yang akan datang belum bisa diisi.' };
   if (!hakPenuh() && b.tanggal < tambahHari(h.hariIni, -h.batasSusulan)) return { ok: false, alasan: 'Batas isi susulan (' + h.batasSusulan + ' hari) sudah lewat. Hubungi Kabid Diniyah.' };
   return { ok: true };
@@ -2433,10 +2432,10 @@ function formJurnal(b, h, rc, selesai) {
   var dis = boleh.ok ? '' : ' disabled';
   var isi = (boleh.ok ? '' : '<p class="note">' + esc(boleh.alasan) + '</p>') +
     '<fieldset style="border:0;padding:0;margin:0"' + dis + '>' +
-    '<div class="box"><h4>Kehadiran pengajar' + (badalSaya(h, b) ? ' <span>Anda sebagai badal</span>' : '') + '</h4><div class="sg teks" id="sgH"><button type="button" data-k="ya" class="' + (hadir ? 'on' : '') + '">Hadir mengajar</button><button type="button" data-k="tidak" class="' + (hadir ? '' : 'on') + '">Tidak hadir</button></div>' +
+    '<div class="box"><h4>Kehadiran pengajar</h4><div class="sg teks" id="sgH"><button type="button" data-k="ya" class="' + (hadir ? 'on' : '') + '">Hadir mengajar</button><button type="button" data-k="tidak" class="' + (hadir ? '' : 'on') + '">Tidak hadir</button></div>' +
     '<div id="fTidak" class="' + (hadir ? 'hide' : '') + '" style="margin-top:12px">' +
     '<div class="g2">' + fld('Alasan', '<select class="in" id="alasan">' + opsi(['Sakit', 'Izin keluarga', 'Tugas ma\'had', 'Lainnya'], alasanDasar(j), null) + '</select>') + fld('Keterangan', inp('alasanKet', alasanKet(j), 'id="alasanKet" placeholder="opsional"')) + '</div>' +
-    fld('Instruksi tugas untuk santri', '<textarea class="in" id="tugasTdk" rows="2" placeholder="mis. Kerjakan latihan halaman 12 dan setorkan ke ketua kelas">' + esc(j && j.status === 'tidak' ? j.tugas : '') + '</textarea>', 'Terlihat oleh piket dan badal.') + '</div></div>' +
+    fld('Instruksi tugas untuk santri', '<textarea class="in" id="tugasTdk" rows="2" placeholder="mis. Kerjakan latihan halaman 12 dan setorkan ke ketua kelas">' + esc(j && j.status === 'tidak' ? j.tugas : '') + '</textarea>', 'Terlihat oleh piket.') + '</div></div>' +
     '<div id="fHadir" class="' + (hadir ? '' : 'hide') + '">' +
     '<div class="box"><h4>Materi' + (cur ? ' <span>Pekan efektif ke-' + cur + '</span>' : '') + '</h4>' +
     (rows.length ? '<select class="in" id="pekanKe">' + rows.map(function (r) {
@@ -2816,7 +2815,7 @@ function gambarPiket(v, h) {
   var edit = (punya('piket') || punya('admin')) && h.tanggal <= h.hariIni && (punya('admin') || h.tanggal >= tambahHari(h.hariIni, -h.batasSusulan));
   var ubah = {}, jam = {};
   h.blok.forEach(function (b) { (jam[b.mulai] = jam[b.mulai] || []).push(b); });
-  var nilaiP = function (b) { var u = ubah[b.id]; if (u && u.status) return u; var p = u ? null : dariPiket(h, b.id); return p ? { status: p.status, badalId: p.badalId, ket: p.ket } : menurutJurnal(h, b.id) || (u && cariJ(h, b.id) && cariJ(h, b.id).status !== 'tidak' ? { status: 'hadir', badalId: '', ket: '', jurnal: true } : { status: '', badalId: '', ket: '' }); };
+  var nilaiP = function (b) { var u = ubah[b.id]; if (u && u.status) return u; var p = u ? null : dariPiket(h, b.id); return p ? { status: statusP(p), ket: p.ket } : menurutJurnal(h, b.id) || (u && cariJ(h, b.id) && cariJ(h, b.id).status !== 'tidak' ? { status: 'hadir', ket: '', jurnal: true } : { status: '', ket: '' }); };
   var catat = function (b, y) { delete y.jurnal; if (!y.status && !dariPiket(h, b.id)) delete ubah[b.id]; else ubah[b.id] = y; };
   var html = head('Presensi Pengajar', tglPanjang(h.tanggal) + (h.info.kbm ? ' · ' + hitungPiket(h) : '')) + pilihTanggal(h.tanggal, punya('admin') || pemantau());
   if (!h.info.kbm) html += bukaTanpaJadwal(h);
@@ -2828,31 +2827,29 @@ function gambarPiket(v, h) {
   html += '<div id="sH"></div><div class="sticky hide" id="stk"><span id="nUbah"></span><div><button class="btn btn-g btn-sm" id="bBatal" style="color:#fff">Batalkan</button> <button class="btn btn-s btn-sm" id="bSimpan">Simpan</button></div></div>';
   v.innerHTML = html;
   ikatTanggal(function (t) { S.pt = t; render(); });
-  var us = ustadzAktif();
   var gambarBaris = function (b) {
     var el = $('.pr[data-id="' + b.id + '"]'), x = nilaiP(b), j = cariJ(h, b.id);
     var info = j ? (j.status === 'tidak' ? chip('Lapor tidak hadir: ' + esc(j.alasan), 'bad') + (j.tugas ? '<span class="muted" style="font-size:12px"> Tugas: ' + esc(j.tugas) + '</span>' : '') : chip('Jurnal terisi', 'acc')) : '';
     var pk = ubah[b.id] ? null : dariPiket(h, b.id);
-    var asal = x.jurnal ? (x.status === 'badal' ? 'Badal' : 'Hadir') + ' menurut jurnal, belum dicek piket' : pk ? 'Dicatat oleh ' + esc(namaU(pk.petugas)) : '';
+    var asal = x.jurnal ? (x.status === 'ghaib' ? 'Tidak hadir' : x.status === 'telat' ? 'Telat' : 'Hadir') + ' menurut jurnal, belum dicek piket' : pk ? 'Dicatat oleh ' + esc(namaU(pk.petugas)) : '';
     if (asal) info += (info ? ' ' : '') + '<span class="asal">' + asal + '</span>';
-    if (pk && j && j.status !== 'tidak' && (pk.status === 'ghaib' || pk.status === 'badal' && j.pengisi === b.ustadzId)) info += ' ' + chip('Pengajar mengisi hadir, cek lagi', 'warn');
+    if (pk && j && j.status !== 'tidak' && statusP(pk) === 'ghaib') info += ' ' + chip('Pengajar mengisi hadir, cek lagi', 'warn');
     el.innerHTML = '<div><b>' + esc(nmK(b.kelasId)) + ' · ' + esc(nmM(b.mapelId)) + '</b><div class="muted" style="font-size:12.5px">' + esc(namaU(b.ustadzId)) + ' · ' + b.mulai + '–' + b.selesai + '</div>' + (info ? '<div style="margin-top:3px">' + info + '</div>' : '') + '</div>' +
       '<div class="sg teks">' + STATUS_P.map(function (s) { return '<button type="button" data-k="' + s[0] + '" class="' + (x.status === s[0] ? x.jurnal ? 'jr' : 'on' : '') + '"' + (edit ? '' : ' disabled') + '>' + s[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="ex">' + (x.status === 'badal' ? '<select class="in sm" data-x="badalId"' + (edit ? '' : ' disabled') + '>' + opsi(us.filter(function (u) { return u.id !== b.ustadzId; }), x.badalId, function (u) { return u.nama; }, '— Pilih ustadz badal —') + '</select>' : '') +
-      (x.status === 'telat' || x.status === 'ghaib' || x.status === 'badal' ? '<input class="in sm" data-x="ket" placeholder="' + (x.status === 'telat' ? 'mis. 10 menit' : 'Keterangan') + '" value="' + esc(x.ket || '') + '"' + (edit ? '' : ' disabled') + '>' : '') + '</div>';
+      '<div class="ex">' + (x.status === 'telat' || x.status === 'ghaib' ? '<input class="in sm" data-x="ket" placeholder="' + (x.status === 'telat' ? 'mis. 10 menit' : 'Keterangan') + '" value="' + esc(x.ket || '') + '"' + (edit ? '' : ' disabled') + '>' : '') + '</div>';
     $$('.sg button', el).forEach(function (bt) {
-      bt.onclick = function () { var y = Object.assign({}, nilaiP(b)); y.status = y.status === bt.dataset.k && !y.jurnal ? '' : bt.dataset.k; if (y.status !== 'badal') y.badalId = ''; catat(b, y); gambarBaris(b); hitung(); };
+      bt.onclick = function () { var y = Object.assign({}, nilaiP(b)); y.status = y.status === bt.dataset.k && !y.jurnal ? '' : bt.dataset.k; catat(b, y); gambarBaris(b); hitung(); };
     });
     $$('[data-x]', el).forEach(function (i) { i.onchange = i.oninput = function () { var y = Object.assign({}, nilaiP(b)); y[i.dataset.x] = i.value; catat(b, y); hitung(); }; });
   };
   var hitung = function () { var n = Object.keys(ubah).length; $('#stk').classList.toggle('hide', !n); $('#nUbah').textContent = n + ' blok diubah'; };
   h.blok.forEach(gambarBaris);
   $$('[data-semua]').forEach(function (bt) {
-    bt.onclick = function () { var lewat = 0; jam[bt.dataset.semua].forEach(function (b) { var y = nilaiP(b), j = cariJ(h, b.id); if (!y.status && j && j.status === 'tidak') { lewat++; return; } if (!y.status || y.jurnal && y.status === 'hadir') { ubah[b.id] = { status: 'hadir', badalId: '', ket: '' }; gambarBaris(b); } }); hitung(); if (lewat) toast(lewat + ' pengajar dilewati karena melapor tidak hadir.'); };
+    bt.onclick = function () { var lewat = 0; jam[bt.dataset.semua].forEach(function (b) { var y = nilaiP(b), j = cariJ(h, b.id); if (!y.status && j && j.status === 'tidak') { lewat++; return; } if (!y.status || y.jurnal && y.status === 'hadir') { ubah[b.id] = { status: 'hadir', ket: '' }; gambarBaris(b); } }); hitung(); if (lewat) toast(lewat + ' pengajar dilewati karena melapor tidak hadir.'); };
   });
   $('#bBatal').onclick = function () { gambarPiket(v, h); };
   $('#bSimpan').onclick = function () {
-    var rows = Object.keys(ubah).map(function (id) { var b = h.blok.filter(function (x) { return x.id === id; })[0]; var y = ubah[id]; return { kelasId: b.kelasId, mulai: b.mulai, status: y.status, badalId: y.badalId, ket: y.ket }; });
+    var rows = Object.keys(ubah).map(function (id) { var b = h.blok.filter(function (x) { return x.id === id; })[0]; var y = ubah[id]; return { kelasId: b.kelasId, mulai: b.mulai, status: y.status, ket: y.ket }; });
     sibuk(this, api('simpanPresensiPengajar', { tanggal: h.tanggal, rows: rows })).then(function (r) { tempelHari(function (x) { if (x.tanggal === h.tanggal) x.pengajar = r; }); toast('Kehadiran pengajar tersimpan.'); render(); }, function (e) { toast(e.message, 1); });
   };
   kartuSantriHari($('#sH'), h, punya('piket') || punya('admin') || punya('uks') || punya('kesantrian'));
@@ -2946,9 +2943,9 @@ function formUks(u) {
 function gambarRekapGuru(v, r, pilih, bagian, rentang, ikat) {
   var rows = r.rows.slice().sort(function (a, b) { return (namaU(a.ustadzId) || 'zz').localeCompare(namaU(b.ustadzId) || 'zz'); });
   var nm = function (x) { return x.ustadzId ? namaU(x.ustadzId) : 'Pengajar lain'; };
-  var kol = ['Pengajar', 'Hadir', 'Tidak hadir', 'Telat', 'Menggantikan'].concat(r.aktif ? ['Belum ada catatan'] : [], ['Rincian']);
+  var kol = ['Pengajar', 'Hadir', 'Tidak hadir', 'Telat'].concat(r.aktif ? ['Belum ada catatan'] : [], ['Rincian']);
   var brs = rows.map(function (x) {
-    return [nm(x), x.hadir + x.telat, x.tidak, x.telat, x.badal].concat(r.aktif ? [x.kosong] : [], [x.rinci.map(function (y) { return tglPendek(y.tanggal) + ' ' + ((D().K[y.kelasId] || {}).nama || '') + (y.mapelId ? ' ' + nmM(y.mapelId) : '') + ' (' + y.ket + ')'; }).join('; ')]);
+    return [nm(x), x.hadir + x.telat, x.tidak, x.telat].concat(r.aktif ? [x.kosong] : [], [x.rinci.map(function (y) { return tglPendek(y.tanggal) + ' ' + ((D().K[y.kelasId] || {}).nama || '') + (y.mapelId ? ' ' + nmM(y.mapelId) : '') + ' (' + y.ket.replace(/^Digantikan/, 'Tidak hadir') + ')'; }).join('; ')]);
   });
   v.innerHTML = head('Rekap Presensi', 'Kehadiran mengajar dalam satuan jam pelajaran, dari catatan piket dan jurnal.', pilih) +
     '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">' + bagian + rentang +
