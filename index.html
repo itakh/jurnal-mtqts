@@ -9,9 +9,9 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script src="config.js?v=09dd7187"></script>
+<script src="config.js?v=1fee5d5c"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js')});
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(!e.data||!e.data.versi||e.data.versi==='09dd7187')return;if(performance.now()<20000&&!document.querySelector('.login')&&!sedangIsi())location.reload();else toast('Versi baru siap. Tutup lalu buka lagi aplikasi ini.')})</script>
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(!e.data||!e.data.versi||e.data.versi==='1fee5d5c')return;if(performance.now()<20000&&!document.querySelector('.login')&&!sedangIsi())location.reload();else toast('Versi baru siap. Tutup lalu buka lagi aplikasi ini.')})</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -800,7 +800,7 @@ function pekanEf(p) {
 function tampilLogin() {
   TS.lupa(''); tandaSegar(false); tandaGagal();
   S = { token: '', b: null, per: '', str: {}, hal: 'beranda' };
-  window.onhashchange = null;
+  window.onhashchange = null; KB.hash = null; clearTimeout(KB.tt);
   $('#app').innerHTML = '<div class="login"><form class="login-card" id="fl"><img class="lg" src="' + LOGO + '" alt="">' +
     '<h1>Jurnal MTQTS</h1><p class="sub">Ma\'had Tahfizhul Qur\'an Tarbiyah Sunnah</p>' +
     fld('Username', '<input class="in" name="username" autocomplete="username" autocapitalize="none" required>') +
@@ -871,12 +871,13 @@ function mulai() {
     return x.sec ? '<div class="sec">' + x.sec + '</div>' : '<a data-h="' + x.id + '">' + ic(x.i) + '<span>' + x.t + '</span></a>';
   }).join('');
   $$('#nav a, #bnav a[data-h]').forEach(function (a) { a.onclick = function () { location.hash = a.dataset.h; tutupMenu(); }; });
-  $('#bMenu').onclick = $('#bAkun').onclick = function () { $('#side').classList.add('open'); $('#scrim').classList.add('on'); };
+  $('#bMenu').onclick = $('#bAkun').onclick = function () { $('#side').classList.add('open'); $('#scrim').classList.add('on'); selaraskanKembali(); };
   terapkanTema((S.b.pengaturan || {}).temaWarna);
   $('#scrim').onclick = tutupMenu;
   $('#bKeluar').onclick = function () { konfirmasi('Keluar', 'Keluar dari aplikasi di perangkat ini?', 'Keluar', function () { api('logout').catch(function () {}); S.token = ''; localStorage.removeItem('jm_token'); tampilLogin(); }); };
   $('#bSandi').onclick = function () { gantiSandi(false); };
   window.onhashchange = render;
+  if (!location.hash) history.replaceState({ lapis: 0 }, '', '#beranda');
   render();
   setTimeout(function () { if (S.b) sinkronForm(); }, 2500);
   if (me.wajibGanti) gantiSandi(true);
@@ -890,7 +891,7 @@ function navBawah() {
   ['jurnal', 'piket', 'rekap', 'uks', 'rencana', 'persiapan', 'jadwal'].forEach(function (k) { if (ada[k] && out.length < 4) out.push({ id: k, t: NAV_PENDEK[k], i: ada[k].i }); });
   return out;
 }
-function tutupMenu() { $('#side').classList.remove('open'); $('#scrim').classList.remove('on'); }
+function tutupMenu() { var s = $('#side'); if (!s) return; s.classList.remove('open'); $('#scrim').classList.remove('on'); selaraskanKembali(); }
 
 function gantiSandi(wajib) {
   modal({ judul: wajib ? 'Buat sandi baru' : 'Ganti sandi', sub: wajib ? 'Akun Anda masih memakai sandi awal. Buat sandi sendiri sebelum melanjutkan.' : '',
@@ -987,7 +988,59 @@ document.addEventListener('touchend', function (e) { if (!geserSentuh && e.cance
 document.addEventListener('mousedown', cegatPilihan, true);
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var l = $('.lembar'); if (l) l.remove(); } });
 
-new MutationObserver(function () { siapkanTabel(document); }).observe(document.documentElement, { childList: true, subtree: true });
+var SUB = {
+  rencana: { ada: function () { return !!S.rcP && !S.rcDari && bisaKembaliRc(); }, tutup: function () { S.rcP = ''; } },
+  kontrol: { ada: function () { return !!S.kpP; }, tutup: function () { S.kpP = ''; } },
+  rencanaDepan: { ada: function () { return !!S.rdK; }, tutup: function () { S.rdK = null; } },
+  nilaiIsi: { ada: function () { return !!S.nk && !!(S.nk.p || S.nk.k); }, tutup: function () { S.nk = { p: '', k: '' }; } }
+};
+var KB = { hash: null, dalam: 0, lewati: false, tt: 0 };
+function dalamRiwayat() { return (history.state && history.state.lapis) || 0; }
+function subBuka() { return S.b && SUB[S.hal] && SUB[S.hal].ada() ? SUB[S.hal] : null; }
+function jendelaBuka() { return $$('.ov').filter(function (o) { return !!$('[data-x]', o); }); }
+function jumlahLapis() {
+  return (subBuka() ? 1 : 0) + ($('#side.open') ? 1 : 0) + jendelaBuka().length + $$('.lembar:not(.tutup)').length;
+}
+function tutupLapisAtas() {
+  var l = $('.lembar:not(.tutup)'), j = jendelaBuka(), s = subBuka();
+  if (l) $('[data-x]', l).click();
+  else if (j.length) $('[data-x]', j[j.length - 1]).click();
+  else if ($('#side.open')) tutupMenu();
+  else if (s) { s.tutup(); render(); }
+  else return false;
+  return true;
+}
+function selaraskanKembali() {
+  if (KB.hash === null || KB.lewati || location.hash !== KB.hash) return;
+  if (!history.state) history.replaceState({ lapis: 0 }, '');
+  var n = jumlahLapis(), d = dalamRiwayat();
+  while (d < n) history.pushState({ lapis: ++d }, '');
+  KB.dalam = d;
+  clearTimeout(KB.tt);
+  if (d > n) KB.tt = setTimeout(function () {
+    var sisa = dalamRiwayat() - jumlahLapis();
+    if (sisa <= 0 || KB.lewati || location.hash !== KB.hash) return;
+    KB.lewati = true;
+    history.go(-sisa);
+    setTimeout(function () { if (KB.lewati) { KB.lewati = false; selaraskanKembali(); } }, 600);
+  }, 250);
+}
+window.addEventListener('popstate', function () {
+  var lama = KB.dalam, d = KB.dalam = dalamRiwayat();
+  if (KB.hash === null) return;
+  clearTimeout(KB.tt);
+  if (location.hash !== KB.hash) {
+    KB.lewati = false;
+    if (history.state) { $$('.lembar').forEach(function (l) { l.remove(); }); jendelaBuka().forEach(function (o) { o.remove(); }); tutupMenu(); }
+    return;
+  }
+  if (KB.lewati) KB.lewati = false;
+  else if (d < lama && !tutupLapisAtas()) { history.go(-(d + 1)); return; }
+  selaraskanKembali();
+});
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+new MutationObserver(function () { siapkanTabel(document); selaraskanKembali(); }).observe(document.documentElement, { childList: true, subtree: true });
 
 var HAL = {};
 function render() {
@@ -996,6 +1049,8 @@ function render() {
   var ada = menu().some(function (m) { return m.id === h; });
   if (!ada) h = 'beranda';
   S.hal = h;
+  KB.hash = location.hash;
+  if (h !== 'rencana' && S.rcDari) S.rcP = S.rcDari = '';
   $$('#nav a').forEach(function (a) { a.classList.toggle('on', a.dataset.h === h); });
   var dib = false;
   $$('#bnav a[data-h]').forEach(function (a) { var on = a.dataset.h === h; a.classList.toggle('on', on); if (on) dib = true; });
@@ -2539,7 +2594,7 @@ function formJurnal(b, h, rc, selesai) {
       $$('#ekL .sr', ov).forEach(function (r) {
         $$('[data-p]', r).forEach(function (bt) { bt.onclick = function () { var s = r.dataset.s; poin[s] = Math.max(0, Math.min(20, (poin[s] || 0) + +bt.dataset.p)); if (!poin[s]) delete poin[s]; $('[data-n]', r).textContent = poin[s] || 0; }; });
       });
-      var kr = $('#keRencana', ov); if (kr) kr.onclick = function () { S.rcP = b.pengampuanId; tutup(); };
+      var kr = $('#keRencana', ov); if (kr) kr.onclick = function () { S.rcP = b.pengampuanId; S.rcDari = 'jurnal'; tutup(); };
       rkp();
     },
     onOk: function (ov) {
@@ -2618,11 +2673,12 @@ function barisSela(lewat) {
   var a = lewat[0].mulai, b = tambahHari(lewat[lewat.length - 1].mulai, 5);
   return '<div class="rc-sep">' + ic('cal') + '<b>' + esc(ket.join(' · ') || 'Bukan pekan efektif') + '</b><span>' + (a ? tglPendek(a).replace(/^\S+ /, '') + ' – ' + tglPendek(b).replace(/^\S+ /, '') : '') + ' · tidak perlu diisi</span></div>';
 }
+function bisaKembaliRc() { return !!S.b.struktur && (pemantau() || S.b.struktur.pengampuan.filter(function (x) { return x.ustadzId === S.b.me.id; }).length > 1); }
 function editorRencana(v, rc) {
   var p = rc.pengampuan, ada = {}, real = rc.realisasi, kini = hariKini(), ubah = 0;
   rc.rows.forEach(function (r) { ada[r.pekanKe] = r; });
   var jalan = rc.progres.pekanBerjalan;
-  var bisaKembali = pemantau() || S.b.struktur.pengampuan.filter(function (x) { return x.ustadzId === S.b.me.id; }).length > 1;
+  var bisaKembali = bisaKembaliRc();
   v.innerHTML = head((bisaKembali ? '<a class="btn btn-g btn-sm" id="bKembali" style="margin:-4px 6px 0 -10px;vertical-align:middle">' + ic('back') + '</a>' : '') + esc(nmM(p.mapelId)) + ' · ' + esc(nmK(p.kelasId)),
     esc(namaU(p.ustadzId)) + ' · ' + rc.progres.terisi + ' dari ' + rc.pekan.length + ' pekan terisi' + (rc.tenggat ? ' · tenggat ' + fmtTgl(rc.tenggat) : ''),
     chipProgres(rc.progres) + '<button class="btn btn-s btn-sm" id="bCetak">' + ic('print') + 'Cetak</button>' + (rc.bolehUbah ? '<button class="btn btn-s btn-sm" id="bTempel">Tempel daftar</button><button class="btn btn-s btn-sm" id="bSalin">' + ic('copy') + 'Salin dari semester lain</button>' : '')) +
@@ -2652,7 +2708,7 @@ function editorRencana(v, rc) {
     tandai();
     return Math.max(0, list.length - (rws.length - i0));
   };
-  var bk = $('#bKembali'); if (bk) bk.onclick = function () { S.rcP = ''; if (S.rcDari) { S.rcDari = ''; location.hash = 'kontrol'; } else render(); };
+  var bk = $('#bKembali'); if (bk) bk.onclick = function () { S.rcP = ''; if (S.rcDari === 'kontrol') history.back(); else { S.rcDari = ''; render(); } };
   $('#bBatal').onclick = function () { editorRencana(v, rc); };
   $('#bSimpan').onclick = function () {
     var rows = $$('#rcL .rc[data-ke]').map(function (r) { return { pekanKe: r.dataset.ke, pokok: $('[data-k=pokok]', r).value, rujukan: $('[data-k=rujukan]', r).value }; })
