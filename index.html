@@ -9,9 +9,9 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script src="config.js?v=25850f7a"></script>
+<script src="config.js?v=77cdcf37"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js')});
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(!e.data||!e.data.versi||e.data.versi==='25850f7a')return;if(performance.now()<20000&&!document.querySelector('.login')&&!sedangIsi())location.reload();else toast('Versi baru siap. Tutup lalu buka lagi aplikasi ini.')})</script>
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(!e.data||!e.data.versi||e.data.versi==='77cdcf37')return;if(performance.now()<20000&&!document.querySelector('.login')&&!sedangIsi())location.reload();else toast('Versi baru siap. Tutup lalu buka lagi aplikasi ini.')})</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -373,6 +373,7 @@ details.opt[open]>summary:before{content:"–"}
 .rc.kini{box-shadow:inset 4px 0 0 var(--emas)}
 .rc.kini .pk2 b{color:var(--acc)}
 .rc .pk2 .kn{display:inline-block;vertical-align:1px;margin-left:6px;padding:2px 8px;border-radius:99px;background:var(--acc);color:#fff;font-size:10.5px;font-weight:700;font-style:normal;letter-spacing:.3px}
+.rc-bh{grid-column:2/-1;margin:-2px 0 2px;font-size:12.5px;line-height:1.5;color:var(--ink3);overflow-wrap:anywhere}
 .kp-n{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
 .kp-n button{display:flex;flex-direction:column;justify-content:flex-start;min-width:0;border:0;border-radius:14px;padding:10px;min-height:68px;text-align:left;cursor:pointer;background:#fff;color:var(--ink);box-shadow:var(--sh)}
 .kp-n b{display:block;font-size:22px;line-height:1.2;font-weight:800;letter-spacing:-.5px}
@@ -432,7 +433,7 @@ details.opt[open]>summary:before{content:"–"}
 .rc-sep svg{width:16px;height:16px;flex:none;color:var(--emastx)}
 .rc-sep b{font-weight:700;color:var(--emastx)}
 .rc-sep span{color:var(--ink3)}
-@media(max-width:760px){.rc{grid-template-columns:1fr auto;gap:6px;padding:11px 13px}.rc .pk2{grid-column:1}.rc .rl{grid-column:2;grid-row:1;text-align:right}.rc .in{grid-column:1/3}.rc.hd{display:none}}
+@media(max-width:760px){.rc{grid-template-columns:1fr auto;gap:6px;padding:11px 13px}.rc .pk2{grid-column:1}.rc .rl{grid-column:2;grid-row:1;text-align:right}.rc .in{grid-column:1/3}.rc .rc-bh{grid-column:1/3}.rc.hd{display:none}}
 .pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}
 .pr .ex{grid-column:1/3;display:flex;gap:8px;flex-wrap:wrap}
 .pr .ex:empty{display:none}
@@ -561,6 +562,7 @@ var IC = {
   cnext: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 15h7M12.5 12l3 3-3 3"/>',
   print: '<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
   nilai: '<path d="M5 3h14v18H5z"/><path d="M8 12.5l2-6 2 6M8.7 10.7h2.6M14 9.5h3M15.5 8v3M8 17h8"/>',
+  arsip: '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/>',
   star: '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/>',
   more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'
 };
@@ -862,6 +864,7 @@ function menu() {
   if (S.b.periodeAktifId) {
     var dn = [];
     if ((k.pengampuan || []).length || pm) dn.push({ id: 'jurnal', t: 'Jurnal KBM', i: 'pen' }, { id: 'rencana', t: namaProsem(false), i: 'clip' }, { id: 'rencanaDepan', t: namaProsem(true), i: 'cnext' });
+    if (((k.pengampuan || []).length || pm) && (admin() || serverPunya(8))) dn.push({ id: 'arsipProsem', t: 'Arsip Prosem', i: 'arsip' });
     if (pm && (admin() || serverPunya(7))) dn.push({ id: 'kontrol', t: 'Kontrol Prosem', i: 'gauge' });
     if (punya('piket') || pm) dn.push({ id: 'piket', t: 'Presensi Pengajar', i: 'ucheck' });
     if ((k.wali || []).length || pm || punya('kesantrian')) dn.push({ id: 'rekap', t: 'Rekap Presensi', i: 'chart' });
@@ -1016,6 +1019,7 @@ var SUB = {
   rencana: { ada: function () { return !!S.rcP && !S.rcDari && bisaKembaliRc(); }, tutup: function () { S.rcP = ''; } },
   kontrol: { ada: function () { return !!S.kpP; }, tutup: function () { S.kpP = ''; } },
   rencanaDepan: { ada: function () { return !!S.rdK; }, tutup: function () { S.rdK = null; } },
+  arsipProsem: { ada: function () { return !!S.apP; }, tutup: function () { S.apP = ''; } },
   nilaiIsi: { ada: function () { return !!S.nk && !!(S.nk.p || S.nk.k); }, tutup: function () { S.nk = { p: '', k: '' }; } }
 };
 var KB = { hash: null, dalam: 0, lewati: false, tt: 0 };
@@ -2737,6 +2741,7 @@ HAL.rencana = function (v) {
     mine.sort(urut).map(function (p) { return '<div class="blk" data-p="' + p.id + '"><time>' + esc(nmK(p.kelasId)) + '</time><div><b>' + esc(nmM(p.mapelId)) + '</b><span class="s">' + esc(teksKitab(p) || 'Kitab belum diisi') + '</span></div><div class="st">' + ic('back').replace('<svg', '<svg style="width:16px;transform:rotate(180deg);color:var(--ink3)"') + '</div></div>'; }).join('') + '</div>';
   var kp = pemantau() && serverPunya(7);
   if (kp) html += '<div class="card" id="cKontrol"><div class="card-h"><div><h3>Semua mapel</h3><p>Rencana dibanding realisasi, status, dan penyebabnya.</p></div><a class="btn btn-s btn-sm" href="#kontrol">' + ic('gauge') + 'Kontrol Prosem</a></div></div>';
+  if (serverPunya(8)) html += '<div class="card"><div class="card-h"><div><h3>Semester lalu</h3><p>Lihat, lengkapi, atau cetak prosem semester yang sudah selesai.</p></div><a class="btn btn-s btn-sm" href="#arsipProsem">' + ic('arsip') + 'Arsip Prosem</a></div></div>';
   v.innerHTML = html + (pemantau() && !kp ? '<div id="ringkas"><div class="card"><div class="empty"><div class="spin"></div>Memuat ringkasan…</div></div></div>' : '');
   var ikat = function () { $$('[data-p]', v).forEach(function (r) { r.onclick = function () { S.rcP = r.dataset.p; render(); }; }); };
   ikat();
@@ -2775,42 +2780,61 @@ function editorRencana(v, rc) {
   var p = rc.pengampuan, ada = {}, real = rc.realisasi, kini = hariKini(), ubah = 0;
   rc.rows.forEach(function (r) { ada[r.pekanKe] = r; });
   var jalan = rc.progres.pekanBerjalan;
-  var bisaKembali = bisaKembaliRc();
+  var ar = !!rc.arsip, dasar = ar ? { periodeId: rc.periodeId, pengampuanId: p.id } : { pengampuanId: p.id }, bahan = rc.bahan || {};
+  var adaBahan = ar && rc.bolehUbah && rc.pekan.some(function (w) { return bahan[w.ke] && !(ada[w.ke] || {}).pokok; });
+  var bisaKembali = ar || bisaKembaliRc();
   v.innerHTML = head((bisaKembali ? '<a class="btn btn-g btn-sm" id="bKembali" style="margin:-4px 6px 0 -10px;vertical-align:middle">' + ic('back') + '</a>' : '') + esc(nmM(p.mapelId)) + ' · ' + esc(nmK(p.kelasId)),
     esc(namaU(p.ustadzId)) + ' · ' + rc.progres.terisi + ' dari ' + rc.pekan.length + ' pekan terisi' + (rc.tenggat ? ' · tenggat ' + fmtTgl(rc.tenggat) : ''),
-    chipProgres(rc.progres) + '<button class="btn btn-s btn-sm" id="bCetak">' + ic('print') + 'Cetak</button>' + (rc.bolehUbah ? '<button class="btn btn-s btn-sm" id="bTempel">Tempel daftar</button><button class="btn btn-s btn-sm" id="bSalin">' + ic('copy') + 'Salin dari semester lain</button>' : '')) +
+    (ar ? '' : chipProgres(rc.progres)) + '<button class="btn btn-s btn-sm" id="bCetak">' + ic('print') + 'Cetak</button>' + (rc.bolehUbah ? '<button class="btn btn-s btn-sm" id="bTempel">Tempel daftar</button>' + (ar ? '' : '<button class="btn btn-s btn-sm" id="bSalin">' + ic('copy') + 'Salin dari semester lain</button>') : '')) +
+    (ar ? '<p class="note">Arsip semester ' + esc(namaP(D().P[rc.periodeId])) + '. Perubahan di sini tidak mengubah prosem semester aktif.</p>' : '') +
     (rc.bolehUbah ? '' : '<p class="note">Rencana ini diisi oleh pengampunya. Anda melihat saja.</p>') +
     kartuKitab(p, rc.bolehUbah) +
     (rc.bolehUbah && rc.disiapkan && !rc.progres.terisi ? '<div class="card"><div class="card-h"><div><h3>Rencana sudah disiapkan</h3><p>' + rc.disiapkan + ' pekan sudah disiapkan sebelum semester ini dimulai.</p></div><button class="btn btn-p btn-sm" id="bAmbil">' + ic('down') + 'Ambil rencana</button></div></div>' : '') +
-    '<div class="card" id="rcL"><div class="rc hd"><span>Pekan</span><span>Pokok bahasan</span><span>Rujukan (opsional)</span><span>Realisasi</span></div>' +
-    (function () { var sl = selaPekan(S.b.struktur.pekan); return rc.pekan.map(function (w) { return (sl[w.ke] || '') + barisRc(w); }).join('') + sl.akhir; })() + '</div>' +
+    (adaBahan ? '<div class="card" id="cBahan"><div class="card-h"><div><h3>Ada catatan materi di jurnal</h3><p>Pekan yang masih kosong bisa diisi dari materi yang tercatat, lalu dirapikan. Pekan itu diberi tanda “Dari jurnal”, juga saat dicetak.</p></div><button class="btn btn-p btn-sm" id="bBahanJ">' + ic('down') + 'Isi dari jurnal</button></div></div>' : '') +
+    '<div class="card" id="rcL"><div class="rc hd"><span>Pekan</span><span>Pokok bahasan</span><span>Rujukan (opsional)</span><span>' + (ar ? 'Asal' : 'Realisasi') + '</span></div>' +
+    (function () { var sl = selaPekan(rc.minggu || S.b.struktur.pekan); return rc.pekan.map(function (w) { return (sl[w.ke] || '') + barisRc(w); }).join('') + sl.akhir; })() + '</div>' +
     (rc.jurnalBebas ? '<p class="muted" style="font-size:12.5px">' + rc.jurnalBebas + ' jurnal memakai materi di luar rencana dan tidak dihitung dalam realisasi.</p>' : '') +
     '<div class="sticky hide" id="stk"><span id="nUbah"></span><div><button class="btn btn-g btn-sm" id="bBatal" style="color:#fff">Batalkan</button> <button class="btn btn-s btn-sm" id="bSimpan">Simpan rencana</button></div></div>';
   function barisRc(w) {
       var r = ada[w.ke] || {}, x = real[w.ke] || {};
       var rl = x.tuntas ? chip('Tuntas', 'acc') : x.sebagian ? chip('Sebagian ' + x.sebagian + '×') : (w.ke < jalan ? '<span class="muted" style="font-size:12px">—</span>' : '');
-      return '<div class="rc' + (w.ke === jalan ? ' kini' : '') + '" data-ke="' + w.ke + '"><div class="pk2"><b>Pekan ' + w.ke + (w.ke === jalan ? '<i class="kn">Pekan ini</i>' : '') + '</b><span>' + tglPendek(w.mulai).replace(/^\S+ /, '') + ' – ' + tglPendek(tambahHari(w.mulai, 5)).replace(/^\S+ /, '') + (w.hariKBM < 6 ? ' · ' + w.hariKBM + ' hari' : '') + '</span></div>' +
+      if (ar) rl = '<span data-asal>' + (r.asal === 'jurnal' ? chip('Dari jurnal') : '') + '</span>';
+      var bh = ar && bahan[w.ke] ? '<p class="rc-bh"><b>Jurnal:</b> ' + esc(bahan[w.ke].join(' · ')) + '</p>' : '';
+      return '<div class="rc' + (w.ke === jalan ? ' kini' : '') + '" data-ke="' + w.ke + '"' + (r.asal ? ' data-asal="' + esc(r.asal) + '"' : '') + '><div class="pk2"><b>Pekan ' + w.ke + (w.ke === jalan ? '<i class="kn">Pekan ini</i>' : '') + '</b><span>' + tglPendek(w.mulai).replace(/^\S+ /, '') + ' – ' + tglPendek(tambahHari(w.mulai, 5)).replace(/^\S+ /, '') + (w.hariKBM < 6 ? ' · ' + w.hariKBM + ' hari' : '') + '</span></div>' +
         '<input class="in sm" data-k="pokok" value="' + esc(r.pokok || '') + '" placeholder="Pokok bahasan"' + (rc.bolehUbah ? '' : ' disabled') + '>' +
         '<input class="in sm" data-k="rujukan" value="' + esc(r.rujukan || '') + '" placeholder="Bab / halaman"' + (rc.bolehUbah ? '' : ' disabled') + '>' +
-        '<div class="rl">' + rl + '</div></div>';
+        '<div class="rl">' + rl + '</div>' + bh + '</div>';
   }
+  var setAsal = function (el, a) { el.dataset.asal = a; var t = $('.rl [data-asal]', el); if (t) t.innerHTML = a === 'jurnal' ? chip('Dari jurnal') : ''; };
   var tandai = function () {
     ubah = $$('#rcL .rc[data-ke]').filter(function (r) { var a = ada[r.dataset.ke] || {}; return $('[data-k=pokok]', r).value.trim() !== (a.pokok || '') || $('[data-k=rujukan]', r).value.trim() !== (a.rujukan || ''); }).length;
     $('#stk').classList.toggle('hide', !ubah); $('#nUbah').textContent = ubah + ' pekan diubah';
   };
-  $$('#rcL input').forEach(function (i) { i.oninput = tandai; });
+  $$('#rcL .rc[data-ke] input').forEach(function (i) { i.oninput = function () { var el = i.closest('.rc'); if (ar && i.dataset.k === 'pokok' && !i.value.trim()) setAsal(el, ''); tandai(); }; });
+  var bb = $('#bBahanJ');
+  if (bb) bb.onclick = function () {
+    var n = 0;
+    $$('#rcL .rc[data-ke]').forEach(function (el) {
+      var q = $('[data-k=pokok]', el), l = bahan[el.dataset.ke];
+      if (!l || q.value.trim()) return;
+      q.value = gabungBahan(l); setAsal(el, 'jurnal'); n++;
+    });
+    tandai(); toast(n ? n + ' pekan diisi dari jurnal. Rapikan lalu simpan.' : 'Tidak ada pekan kosong yang punya catatan jurnal.');
+  };
   var isi = function (list, mulai) {
     var rws = $$('#rcL .rc[data-ke]'), i0 = rws.findIndex(function (r) { return +r.dataset.ke === mulai; });
-    list.forEach(function (x, i) { var r = rws[i0 + i]; if (!r) return; $('[data-k=pokok]', r).value = x.pokok || ''; $('[data-k=rujukan]', r).value = x.rujukan || ''; });
+    list.forEach(function (x, i) { var r = rws[i0 + i]; if (!r) return; $('[data-k=pokok]', r).value = x.pokok || ''; $('[data-k=rujukan]', r).value = x.rujukan || ''; if (ar) setAsal(r, ''); });
     tandai();
     return Math.max(0, list.length - (rws.length - i0));
   };
-  var bk = $('#bKembali'); if (bk) bk.onclick = function () { S.rcP = ''; if (S.rcDari === 'kontrol') history.back(); else { S.rcDari = ''; render(); } };
+  var bk = $('#bKembali'); if (bk) bk.onclick = function () { if (ar) { S.apP = ''; render(); return; } S.rcP = ''; if (S.rcDari === 'kontrol') history.back(); else { S.rcDari = ''; render(); } };
   $('#bBatal').onclick = function () { editorRencana(v, rc); };
   $('#bSimpan').onclick = function () {
-    var rows = $$('#rcL .rc[data-ke]').map(function (r) { return { pekanKe: r.dataset.ke, pokok: $('[data-k=pokok]', r).value, rujukan: $('[data-k=rujukan]', r).value }; })
+    var rows = $$('#rcL .rc[data-ke]').map(function (r) { var x = { pekanKe: r.dataset.ke, pokok: $('[data-k=pokok]', r).value, rujukan: $('[data-k=rujukan]', r).value }; if (ar) x.asal = r.dataset.asal || ''; return x; })
       .filter(function (x) { var a = ada[x.pekanKe] || {}; return x.pokok.trim() !== (a.pokok || '') || x.rujukan.trim() !== (a.rujukan || ''); });
-    sibuk(this, api('simpanRencana', { pengampuanId: p.id, versi: rc.versi, rows: rows })).then(function (r2) { TS.gen++; TS.lupa('ringkas'); TS.lupa('kontrol'); TS.lupa('hari|'); TS.tulis('rencana|' + p.id, r2); toast('Rencana tersimpan.'); editorRencana(v, r2); }, function (e) { toast(e.message, 1); });
+    sibuk(this, api('simpanRencana', Object.assign({ versi: rc.versi, rows: rows }, dasar))).then(function (r2) { TS.gen++;
+      if (ar) { TS.lupa('arsipProsem|'); TS.tulis('arsipRc|' + p.id, r2); toast('Prosem tersimpan di arsip.'); editorRencana(v, r2); return; }
+      TS.lupa('ringkas'); TS.lupa('kontrol'); TS.lupa('hari|'); TS.tulis('rencana|' + p.id, r2); toast('Rencana tersimpan.'); editorRencana(v, r2); }, function (e) { toast(e.message, 1); });
   };
   var bt = $('#bTempel');
   if (bt) bt.onclick = function () {
@@ -2825,8 +2849,8 @@ function editorRencana(v, rc) {
         toast(list.length - lebih + ' pekan terisi' + (lebih ? ', ' + lebih + ' baris tidak muat' : '') + '. Periksa lalu simpan.');
       } });
   };
-  ikatKitab(p, { pengampuanId: p.id }, function () { return muatUlang().then(render); });
-  $('#bCetak').onclick = function () { cetakAktif([p.id]); };
+  ikatKitab(p, dasar, function () { if (ar) { TS.gen++; TS.lupa('arsip'); return render(); } return muatUlang().then(render); });
+  $('#bCetak').onclick = function () { if (ar) cetakArsip(rc.periodeId, [p], [p.id]); else cetakAktif([p.id]); };
   var ba = $('#bAmbil');
   if (ba) ba.onclick = function () {
     sibuk(ba, api('rencanaSumber', { pengampuanId: p.id, dariPeriode: 'depan' })).then(function (rows) {
@@ -2858,6 +2882,41 @@ function editorRencana(v, rc) {
   };
 }
 
+function gabungBahan(l) {
+  var t = '';
+  l.some(function (x) { var y = t ? t + '; ' + x : x; if (y.length > 200) { if (!t) t = x.slice(0, 200); return true; } t = y; });
+  return t;
+}
+function cetakArsip(periodeId, mapel, pilih) {
+  pilihCetak({ judul: 'Prosem ' + namaP(D().P[periodeId]), daftar: mapel.map(function (p) { return { key: p.id, kelasId: p.kelasId, mapelId: p.mapelId, ustadzId: p.ustadzId }; }), pilih: pilih, realisasi: false, periodeId: periodeId });
+}
+HAL.arsipProsem = function (v) {
+  if (S.apP) { var id = S.apP, sem = S.apS; return tampilkan(v, 'arsipRc|' + id, function () { return api('rencana', { periodeId: sem, pengampuanId: id }); }, function (rc) { editorRencana(v, rc); }); }
+  return tampilkan(v, 'arsipProsem|' + (S.apS || ''), function () { return api('prosemArsip', { periodeId: S.apS || '' }); }, function (r) { gambarArsipProsem(v, r); });
+};
+function gambarArsipProsem(v, r) {
+  if (!r.periode.length) { v.innerHTML = head('Arsip Prosem') + '<div class="card"><div class="empty">Belum ada semester lalu yang tersimpan di aplikasi.</div></div>'; return; }
+  var urut = function (a, b) { return (+(D().K[a.kelasId] || {}).tingkat - +(D().K[b.kelasId] || {}).tingkat) || ((+(D().Mp[a.mapelId] || {}).urutan || 99) - (+(D().Mp[b.mapelId] || {}).urutan || 99)); };
+  var semua = r.mapel.slice().sort(urut), n = r.efektif, mine = semua.filter(function (m) { return m.ustadzId === S.b.me.id; });
+  var penuh = function (m) { return m.terisi >= n; }, lk = semua.filter(penuh).length, ks = semua.filter(function (m) { return !m.terisi; }).length, sb = semua.length - lk - ks;
+  var stat = function (m) { return penuh(m) ? chip('Lengkap', 'acc') : m.terisi ? chip(m.terisi + ' dari ' + n + ' pekan') : chip('Belum diisi', 'warn'); };
+  var f = S.apF || (lk < semua.length ? 'kurang' : 'semua'), nama = (r.periode.filter(function (p) { return p.id === r.periodeId; })[0] || {}).nama;
+  var tb = semua.filter(function (m) { return f === 'semua' || (f === 'lengkap') === penuh(m); });
+  var html = head('Prosem ' + esc(nama), 'Arsip semester yang sudah selesai. Pekan yang kosong masih bisa diisi oleh pengampunya.', (r.mapel.length ? '<button class="btn btn-s btn-sm" id="bCetak">' + ic('print') + 'Cetak</button>' : ''));
+  if (r.periode.length > 1) html += fld('Semester', '<select class="in" id="apS">' + r.periode.map(function (p) { return '<option value="' + p.id + '"' + (p.id === r.periodeId ? ' selected' : '') + '>' + esc(p.nama) + '</option>'; }).join('') + '</select>');
+  if (mine.length) html += '<div class="sec-t" style="font-size:12px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;margin:0 0 8px">Mapel saya</div><div class="card">' +
+    mine.map(function (m) { return '<div class="blk" data-p="' + m.id + '"><time>' + esc(nmK(m.kelasId)) + '</time><div><b>' + esc(nmM(m.mapelId)) + '</b><span class="s">' + esc(teksKitab(m) || 'Kitab belum diisi') + '</span></div><div class="st">' + stat(m) + '</div></div>'; }).join('') + '</div>';
+  else if (!r.pemantau) html += '<div class="card"><div class="empty">Anda tidak mengampu mapel di semester ini.</div></div>';
+  if (r.pemantau) html += '<div class="card"><div class="card-h"><div><h3>Semua mapel</h3><p>' + lk + ' dari ' + semua.length + ' mapel lengkap' + (sb ? ' · ' + sb + ' sebagian' : '') + (ks ? ' · ' + ks + ' belum diisi' : '') + '.</p></div></div>' +
+    '<div style="padding:0 16px 12px"><div class="seg" id="apF">' + [['kurang', 'Belum lengkap'], ['lengkap', 'Lengkap'], ['semua', 'Semua']].map(function (x) { return '<button type="button" data-f="' + x[0] + '"' + (x[0] === f ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div></div>' +
+    (tb.length ? '<div class="tw"><table class="t" data-hp="ringkas" data-u="1,3" data-s="0,2"><thead><tr><th>Kelas</th><th>Mapel</th><th>Pengajar</th><th>Kelengkapan</th></tr></thead><tbody>' +
+      tb.map(function (m) { return '<tr class="click" data-p="' + m.id + '"><td>' + esc(nmK(m.kelasId)) + '</td><td><b>' + esc(nmM(m.mapelId)) + '</b></td><td>' + (m.ustadzId ? esc(namaU(m.ustadzId)) : '<span class="warn">—</span>') + '</td><td>' + stat(m) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">' + (f === 'kurang' ? 'Semua mapel sudah lengkap.' : 'Belum ada mapel yang lengkap.') + '</div>') + '</div>';
+  v.innerHTML = html;
+  $$('[data-p]', v).forEach(function (el) { el.onclick = function () { S.apS = r.periodeId; S.apP = el.dataset.p; render(); }; });
+  $$('#apF button', v).forEach(function (b) { b.onclick = function () { S.apF = b.dataset.f; gambarArsipProsem(v, r); }; });
+  var sl = $('#apS', v); if (sl) sl.onchange = function () { S.apS = sl.value; render(); };
+  var bc = $('#bCetak', v); if (bc) bc.onclick = function () { cetakArsip(r.periodeId, semua, mine.map(function (m) { return m.id; })); };
+}
 function teksKitab(x) { return x.kitab ? x.kitab + (x.penulis ? ' · ' + x.penulis : '') : ''; }
 function kartuKitab(x, boleh) {
   return '<div class="card"><div class="card-h"><div><h3 style="font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3)">Kitab panduan</h3>' +
@@ -2896,7 +2955,7 @@ function pilihCetak(o) {
       var keys = $$('.ck-l input', ov).filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
       if (!keys.length) throw new Error('Pilih minimal satu mapel.');
       var real = !o.depan && $('#ckReal', ov).checked;
-      var req = o.depan ? { depan: true, kaldik: kaldikDepan(), mapel: keys.map(function (k) { var a = k.split('|'); return { kelasId: a[0], mapelId: a[1] }; }) } : { pengampuanIds: keys };
+      var req = o.depan ? { depan: true, kaldik: kaldikDepan(), mapel: keys.map(function (k) { var a = k.split('|'); return { kelasId: a[0], mapelId: a[1] }; }) } : { pengampuanIds: keys, periodeId: o.periodeId || '' };
       return api('prosemCetak', req).then(function (r) { cetakProsem(r, real); });
     } });
 }
@@ -2918,7 +2977,7 @@ function cetakProsem(r, real) {
       tutupLewat();
       var x = isi[w.ke] || {}, rl = (m.real || {})[w.ke], teksR = '';
       if (rl) teksR = (rl.tuntas ? 'Tuntas' : 'Sebagian') + (rl.terakhir ? ' · ' + (+rl.terakhir.split('-')[2]) + ' ' + BL[+rl.terakhir.split('-')[1] - 1] : '');
-      baris.push('<tr><td class="n">' + w.ke + '</td><td class="t">' + (w.mulai ? rentangTgl(w.mulai, tambahHari(w.mulai, 5)) : '') + (w.hariKBM && w.hariKBM < 6 ? '<br><small>' + w.hariKBM + ' hari KBM</small>' : '') + '</td><td>' + esc(x.pokok || '') + '</td><td class="b">' + esc(x.rujukan || '') + '</td>' + (real ? '<td class="r">' + esc(teksR) + '</td>' : '') + '</tr>');
+      baris.push('<tr><td class="n">' + w.ke + '</td><td class="t">' + (w.mulai ? rentangTgl(w.mulai, tambahHari(w.mulai, 5)) : '') + (w.hariKBM && w.hariKBM < 6 ? '<br><small>' + w.hariKBM + ' hari KBM</small>' : '') + '</td><td>' + esc(x.pokok || '') + (x.asal === 'jurnal' ? ' *' : '') + '</td><td class="b">' + esc(x.rujukan || '') + '</td>' + (real ? '<td class="r">' + esc(teksR) + '</td>' : '') + '</tr>');
     });
     tutupLewat();
     return '<section class="cp"><div class="cp-kop"><img src="' + LOGO + '" alt=""><div><b>' + esc(String(pg.namaLembaga || '').toUpperCase()) + '</b><span>Bidang Diniyah · ' + esc(pg.kota || '') + '</span></div><span class="ar">' + esc(pg.namaLembagaAr || '') + '</span></div>' +
@@ -2927,7 +2986,7 @@ function cetakProsem(r, real) {
       '<div><span>JP per pekan</span><b>' + esc(m.jpPekan ? m.jpPekan + ' JP' : '—') + '</b> · ' + nEf + ' pekan efektif</div><div><span>Penulis</span><b>' + esc(m.penulis || '—') + '</b></div></div>' +
       '<table><colgroup><col style="width:12mm"><col style="width:27mm"><col><col style="width:' + (real ? 40 : 52) + 'mm">' + (real ? '<col style="width:22mm">' : '') + '</colgroup><thead><tr><th style="text-align:center">Pekan</th><th>Tanggal</th><th>Pokok bahasan</th><th>Bab / halaman</th>' + (real ? '<th>Realisasi</th>' : '') + '</tr></thead><tbody>' + baris.join('') + '</tbody></table>' +
       '<div class="cp-ttd"><div><span>Mengetahui,</span><span>Kepala Bidang Diniyah</span><i></i><b>' + (kabid ? esc(kabid) : '&nbsp;') + '</b></div><div><span>' + esc(pg.kota || '') + ', ' + hari + '</span><span>Pengajar</span><i></i><b>' + (m.ustadzId ? esc(namaU(m.ustadzId)) : '&nbsp;') + '</b></div></div>' +
-      '<div class="cp-ft"><span>Dicetak dari Jurnal MTQTS' + (real ? ' · Realisasi dari Jurnal KBM; kosong bila belum tercatat' : '') + '</span><span>' + esc(nmM(m.mapelId) + ' · ' + nmK(m.kelasId)) + '</span></div></section>';
+      '<div class="cp-ft"><span>Dicetak dari Jurnal MTQTS' + (real ? ' · Realisasi dari Jurnal KBM; kosong bila belum tercatat' : '') + (m.rows.some(function (x) { return x.asal === 'jurnal'; }) ? ' · * disusun dari materi yang tercatat di Jurnal KBM' : '') + '</span><span>' + esc(nmM(m.mapelId) + ' · ' + nmK(m.kelasId)) + '</span></div></section>';
   });
   if (!hal.length) throw new Error('Tidak ada mapel yang bisa dicetak.');
   var c = $('#cetak'); if (!c) { c = document.createElement('div'); c.id = 'cetak'; document.body.appendChild(c); }
